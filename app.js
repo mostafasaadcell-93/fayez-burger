@@ -165,8 +165,10 @@ window.introDone = new Promise(resolve => {
     { n: 'cheese-fries', w: .36, x: .84 },
   ];
 
+  const SHADOW = document.createElement('canvas'); SHADOW.width = 128; SHADOW.height = 32;
+  { const g = SHADOW.getContext('2d'), gr = g.createRadialGradient(64, 16, 0, 64, 16, 64); gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.setTransform(1, 0, 0, .25, 0, 12); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
   let W = 0, H = 0, floorY = 0, engine, sprites = [], running = false, built = false, raf = 0, mc = null;
-  const DPR = Math.min(2, devicePixelRatio || 1);
+  const DPR = Math.min(innerWidth < 640 ? 1.5 : 2, devicePixelRatio || 1);
 
   function size() {
     const r = host.getBoundingClientRect(); W = r.width; H = r.height;
@@ -178,6 +180,7 @@ window.introDone = new Promise(resolve => {
 
   function world() {
     engine = Engine.create({ gravity: { y: 1.15 }, enableSleeping: true });
+    engine.timing.timeScale = 1;
     const t = 200, opts = { isStatic: true, friction: .9, restitution: .1 };
     Composite.add(engine.world, [
       Bodies.rectangle(W / 2, floorY + t / 2, W * 3, t, { ...opts, label: 'floor' }),
@@ -187,7 +190,7 @@ window.introDone = new Promise(resolve => {
     Events.on(engine, 'collisionStart', onHit);
     // food likes to stay the right way up: a soft spring pulls each piece back toward upright
     Events.on(engine, 'beforeUpdate', () => sprites.forEach(s => {
-      if (!s.big || (mc && mc.body === s.b) || s.b.isSleeping) return;
+      if (!s.big || (mc && mc.body === s.b) || s.b.isSleeping || s.b.speed < .6) return;   // only while flying, so resting food can fall asleep
       let ang = s.b.angle % (Math.PI * 2); if (ang > Math.PI) ang -= Math.PI * 2; if (ang < -Math.PI) ang += Math.PI * 2;
       Body.setAngularVelocity(s.b, s.b.angularVelocity * .96 - ang * .012);
     }));
@@ -196,7 +199,9 @@ window.introDone = new Promise(resolve => {
   function foodBody(spec, img, x, y) {
     const w = Math.min(spec.w * W, W < 640 ? 260 : 400), ih = w * img.height / img.width, bh = ih * .84;
     const b = Bodies.rectangle(x, y, w * .92, bh, { chamfer: { radius: Math.min(w, bh) * .28 }, restitution: .28, friction: .7, frictionAir: .012, density: .0016, label: 'food' });
-    sprites.push({ b, img, w, ih, bh, sq: 0, big: true, name: spec.n });
+    const pre = document.createElement('canvas'); pre.width = Math.round(w * DPR); pre.height = Math.round(ih * DPR);
+    pre.getContext('2d').drawImage(img, 0, 0, pre.width, pre.height);
+    sprites.push({ b, img: pre, w, ih, bh, sq: 0, big: true, name: spec.n });
     Composite.add(engine.world, b);
     return b;
   }
@@ -262,8 +267,8 @@ window.introDone = new Promise(resolve => {
       if (!s.big) return;
       const p = s.b.position, d = Math.max(0, floorY - (p.y + s.bh / 2)), a = Math.max(0, .5 - d / 600);
       if (a <= 0) return;
-      ctx.save(); ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.filter = 'blur(10px)';
-      ctx.beginPath(); ctx.ellipse(p.x, floorY + 4, s.w * .42 * (1 - d / 1200), 12, 0, 0, 7); ctx.fill(); ctx.restore();
+      const sw = s.w * .9 * (1 - d / 1200);
+      ctx.globalAlpha = a * 2; ctx.drawImage(SHADOW, p.x - sw / 2, floorY - 10, sw, 30); ctx.globalAlpha = 1;
     });
     sprites.forEach(s => {
       if (!s.big) return drawBit(s);
@@ -276,16 +281,20 @@ window.introDone = new Promise(resolve => {
     });
   }
 
-  let last = 0;
+  let last = 0, quiet = false;
   function loop(t) {
     if (!running) return;
     const dt = Math.min(32, t - (last || t)); last = t;
     Engine.update(engine, dt || 16.7);
-    draw();
-    raf = requestAnimationFrame(loop);
+    const moving = sprites.some(s => !s.b.isSleeping || (s.sq > .01)) || (mc && mc.body);
+    if (moving || !quiet) draw();
+    quiet = !moving;
+    raf = quiet && !(mc && mc.mouse.button === 0) ? setTimeout(() => requestAnimationFrame(loop), 120) : requestAnimationFrame(loop);
   }
+  const wake = () => { if (running && quiet) { quiet = false; } };
+  cv.addEventListener('pointerdown', wake); cv.addEventListener('pointermove', wake, { passive: true });
   function start() { if (running) return; running = true; last = 0; raf = requestAnimationFrame(loop); }
-  function stop() { running = false; cancelAnimationFrame(raf); }
+  function stop() { running = false; cancelAnimationFrame(raf); clearTimeout(raf); }
 
   async function build(animate) {
     stop(); sprites = []; if (engine) { Composite.clear(engine.world, false); Engine.clear(engine); }
@@ -311,7 +320,7 @@ window.introDone = new Promise(resolve => {
       if (i === 1) setTimeout(() => words[1].classList.add('in'), 650);
     }, 60 + i * 480));
     // then the toppings rain down
-    const n = W < 640 ? 34 : 60, t0 = 60 + lineup.length * 480;
+    const n = W < 640 ? 22 : 40, t0 = 60 + lineup.length * 480;
     for (let k = 0; k < n; k++) setTimeout(() => {
       const kind = ['fry', 'fry', 'seed', 'seed', 'jal', 'leaf', 'cheese'][k % 7];
       bit(kind, W * (.05 + Math.random() * .9), -40 - Math.random() * 80);
@@ -330,7 +339,7 @@ window.introDone = new Promise(resolve => {
     for (let k = 0; k < 7; k++) bit(['fry', 'seed', 'jal', 'cheese', 'leaf'][k % 5], x + (Math.random() - .5) * 40, y - 10 - k * 6);
     // keep the pile from growing forever
     const smalls = sprites.filter(s => !s.big);
-    if (smalls.length > (W < 640 ? 70 : 130)) smalls.slice(0, 7).forEach(s => { Composite.remove(engine.world, s.b); sprites.splice(sprites.indexOf(s), 1); });
+    if (smalls.length > (W < 640 ? 45 : 80)) smalls.slice(0, 7).forEach(s => { Composite.remove(engine.world, s.b); sprites.splice(sprites.indexOf(s), 1); });
   }
   if (FINE) {
     // desktop: grab and throw anything
