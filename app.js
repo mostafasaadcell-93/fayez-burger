@@ -97,6 +97,47 @@ const dropKeys = (h = 360, tilt = -8) => [
 ];
 
 /* =========================================================
+   0. INTRO — logo stamp, the smashed burger slams on the tray paper,
+      "THE SMASHED FAYEZ" lands like their post, then a checkered wipe.
+      Once per visit, tap to skip. The hero drop waits for it.
+   ========================================================= */
+window.introDone = new Promise(resolve => {
+  const el = $('#intro'), root = document.documentElement;
+  if (!el || root.classList.contains('no-intro')) { el?.remove(); return resolve(); }
+  try { sessionStorage.setItem('fz-intro', '1'); } catch { }
+  // the dark screen is made of tiles so it can break away as a checkerboard
+  const size = innerWidth < 640 ? 54 : 80, cols = Math.ceil(innerWidth / size), rows = Math.ceil(innerHeight / size);
+  el.style.setProperty('--cols', cols);
+  const cx = (cols - 1) / 2, cy = (rows - 1) / 2;
+  $('#iTiles').innerHTML = Array.from({ length: cols * rows }, (_, k) => {
+    const x = k % cols, y = Math.floor(k / cols), d = Math.round(Math.hypot(x - cx, (y - cy) * 1.2));
+    return `<i class="${(x + y) % 2 ? 'lt' : ''}" style="--d:${d}"></i>`;
+  }).join('');
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    el.classList.add('out'); root.classList.remove('intro-on');
+    const maxD = Math.round(Math.hypot(cx, cy * 1.2));
+    setTimeout(resolve, 260);                       // the food starts falling while the tiles break away
+    setTimeout(() => el.remove(), 560 + maxD * 28);
+  };
+  // the burger lands: crumbs + a little shake
+  setTimeout(() => {
+    if (done) return;
+    const b = $('.burger', el).getBoundingClientRect();
+    burst(el, b.left + b.width / 2, b.bottom - b.height * .08, { puffs: 6, bits: 18, spread: 1.2, colors: ['#F2B53B', '#C98439', '#5DAA3C', '#F1E6D2'] });
+    el.querySelector('.stage').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-4px,5px)' }, { transform: 'translate(3px,-2px)' }, { transform: 'none' }], { duration: 260 });
+    if (navigator.vibrate) try { navigator.vibrate(18); } catch { }
+  }, 1450);
+  const go = () => { el.classList.add('go'); setTimeout(finish, 3300); };
+  const pics = $$('img', el).map(i => i.decode().catch(() => { }));
+  Promise.race([Promise.all(pics), new Promise(r => setTimeout(r, 1200))]).then(go);
+  el.addEventListener('click', finish);
+  addEventListener('keydown', finish, { once: true });
+  setTimeout(finish, 7000);                         // safety net
+});
+
+/* =========================================================
    1. HERO — the food free-falls onto the tray (Matter.js)
    ========================================================= */
 (function hero() {
@@ -268,9 +309,9 @@ const dropKeys = (h = 360, tilt = -8) => [
       Body.setAngle(b, (Math.random() - .5) * .35); Body.setAngularVelocity(b, (Math.random() - .5) * .04);
       if (i === 0) setTimeout(() => words[0].classList.add('in'), 650);
       if (i === 1) setTimeout(() => words[1].classList.add('in'), 650);
-    }, 250 + i * 520));
+    }, 60 + i * 480));
     // then the toppings rain down
-    const n = W < 640 ? 34 : 60, t0 = 250 + lineup.length * 520;
+    const n = W < 640 ? 34 : 60, t0 = 60 + lineup.length * 480;
     for (let k = 0; k < n; k++) setTimeout(() => {
       const kind = ['fry', 'fry', 'seed', 'seed', 'jal', 'leaf', 'cheese'][k % 7];
       bit(kind, W * (.05 + Math.random() * .9), -40 - Math.random() * 80);
@@ -325,7 +366,7 @@ const dropKeys = (h = 360, tilt = -8) => [
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - rw) > 60) { rw = innerWidth; build(false); } }, 250); });
 
   // wait for the hero photos (max 1.6 s) so nothing falls half-loaded
-  Promise.race([Promise.all(LINEUP_WIDE.map(s => load(s.n))), new Promise(r => setTimeout(r, 1600))]).then(() => build(!REDUCED));
+  Promise.all([window.introDone, Promise.race([Promise.all(LINEUP_WIDE.map(s => load(s.n))), new Promise(r => setTimeout(r, 1600))])]).then(() => build(!REDUCED));
 })();
 
 /* =========================================================

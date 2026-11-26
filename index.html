@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Cairo:wght@700;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/food/smash.webp">
+<script>try{if(sessionStorage.getItem('fz-intro')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');else document.documentElement.classList.add('intro-on')}catch(e){document.documentElement.classList.add('intro-on')}</script>
+<style>html.no-intro #intro{display:none}</style>
 <style>
 :root{
   --ink:#0F0E0D;--ink2:#171514;--card:#1C1A18;--card2:#24211E;--line:rgba(255,255,255,.08);
@@ -38,6 +40,51 @@ body::after{content:"";position:fixed;inset:-50%;z-index:300;pointer-events:none
 .label{display:inline-block;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1;padding:.22em .4em .2em;background:var(--maroon);color:var(--orange);transform:rotate(-2deg);box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
 .label.o{background:var(--orange);color:#2A0E08}
 .label.c{background:var(--cream);color:var(--maroon)}
+
+/* ================= INTRO: logo stamp → smashed burger slam → THE SMASHED FAYEZ → checker wipe ================= */
+.intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:transparent}
+.intro .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:1fr}
+.intro .tiles i{background:#0B0A09;transform-origin:center}
+.intro .tiles i.lt{--flash:#EDE7DC}
+.intro.out .tiles i{animation:tileOut .5s cubic-bezier(.7,0,.3,1) forwards;animation-delay:calc(var(--d) * 28ms)}
+@keyframes tileOut{0%{transform:scale(1)}35%{transform:scale(1);background:var(--flash,#0B0A09)}100%{transform:scale(0) rotate(45deg);background:var(--flash,#0B0A09)}}
+.intro .glow{position:absolute;left:50%;top:56%;width:min(130vw,1100px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.4);opacity:0;background:radial-gradient(closest-side,rgba(200,35,31,.45),rgba(224,137,46,.12) 55%,transparent);pointer-events:none}
+.intro.go .glow{animation:iGlow 1.6s var(--ease) .55s forwards}
+@keyframes iGlow{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.intro .stage{position:relative;width:min(92vw,620px);display:flex;flex-direction:column;align-items:center;transition:opacity .3s,transform .5s var(--ease)}
+.intro.out .stage{opacity:0;transform:scale(1.08)}
+.intro .ilogo{position:absolute;left:50%;top:50%;width:min(44vw,220px);margin:calc(min(44vw,220px) / -2) 0 0 calc(min(44vw,220px) / -2);border-radius:50%;box-shadow:0 0 0 4px var(--red),0 30px 60px -20px #000;opacity:0}
+.intro.go .ilogo{animation:iLogo 1s var(--spring) forwards}
+@keyframes iLogo{0%{opacity:0;transform:scale(2.6) rotate(-160deg);filter:blur(8px)}45%{opacity:1;transform:scale(.9) rotate(8deg);filter:none}62%{transform:scale(1.04) rotate(-3deg)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-34vh) scale(.32)}}
+.intro .ring{position:absolute;left:50%;top:50%;width:min(44vw,220px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:3px solid var(--red);opacity:0;pointer-events:none}
+.intro.go .ring{animation:iRing .9s ease-out .42s forwards}
+@keyframes iRing{0%{opacity:.9;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}}
+.intro .ttl{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;margin-bottom:-7%}
+.intro .smashed{position:relative;z-index:3;font-size:clamp(22px,5vw,40px);opacity:0}
+.intro.go .smashed{animation:iStamp .45s var(--spring) 1.55s forwards}
+@keyframes iStamp{0%{opacity:0;transform:rotate(-2deg) scale(2.2)}100%{opacity:1;transform:rotate(-2deg) scale(1)}}
+.intro .fz{display:flex;margin-top:4px;font-family:var(--disp);font-weight:700;font-size:clamp(78px,21vw,200px);line-height:.9;letter-spacing:.01em;color:var(--red);text-shadow:0 1px 0 #A51D1A,0 2px 0 #8B1A1A,0 3px 0 #7A1616,0 4px 0 #6A1313,0 5px 0 #5A1010,0 14px 24px rgba(0,0,0,.6)}
+.intro .fz span{display:inline-block;opacity:0;transform-origin:50% 100%}
+.intro.go .fz span{animation:iLetter .5s var(--spring) forwards;animation-delay:calc(1.75s + var(--i) * 70ms)}
+@keyframes iLetter{0%{opacity:0;transform:translateY(-120%) rotate(var(--r)) scale(1.6)}60%{opacity:1;transform:translateY(var(--y)) rotate(var(--r)) scale(.94,1.08)}100%{opacity:1;transform:translateY(var(--y)) rotate(var(--r))}}
+.intro .burger{position:relative;z-index:2;width:min(78vw,430px);opacity:0;filter:drop-shadow(0 30px 30px rgba(0,0,0,.7))}
+.intro.go .burger{animation:iDrop 1s forwards .95s}
+@keyframes iDrop{0%{opacity:1;transform:translateY(-120vh) rotate(-10deg) scale(.92,1.1);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  50%{opacity:1;transform:translateY(0) rotate(0) scale(1.14,.82);animation-timing-function:cubic-bezier(.2,.9,.3,1)}
+  70%{transform:translateY(-6%) rotate(2deg) scale(.96,1.05)}85%{transform:translateY(0) scale(1.04,.96)}100%{opacity:1;transform:none}}
+.intro .paper{position:relative;width:min(100vw,760px);height:46px;margin-top:-30px;perspective:420px;opacity:0}
+.intro .paper::before{content:"";position:absolute;inset:0;transform:rotateX(58deg);transform-origin:50% 0;background:var(--checker) 0 0/30px 30px;-webkit-mask:radial-gradient(60% 100% at 50% 0,#000 40%,transparent 75%);mask:radial-gradient(60% 100% at 50% 0,#000 40%,transparent 75%)}
+.intro.go .paper{animation:fade .4s .8s forwards}
+@keyframes fade{to{opacity:1}}
+.intro .tag{margin-top:6px;font-family:var(--ar);font-weight:900;direction:rtl;font-size:clamp(24px,5.6vw,42px);color:var(--orange);opacity:0;transform:translateY(16px)}
+.intro.go .tag{animation:iTag .6s var(--ease) 2.25s forwards}
+@keyframes iTag{to{opacity:1;transform:none}}
+.intro .skip{position:absolute;right:var(--gut);bottom:max(18px,env(safe-area-inset-bottom));font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(241,230,210,.45);opacity:0;animation:fade .4s .6s forwards}
+.intro .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--red)}
+.intro.go .bar{animation:iBar 3.3s linear forwards}
+@keyframes iBar{to{width:100%}}
+.intro .crumb{position:absolute;z-index:3;border-radius:2px;pointer-events:none}
+html.intro-on{overflow:hidden}
 
 /* ================= TOP BAR ================= */
 .bar{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;gap:12px;padding:12px var(--gut);transition:background .35s,box-shadow .35s,padding .35s}
@@ -313,6 +360,21 @@ html.lock{overflow:hidden}
 </style>
 </head>
 <body>
+
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="tiles" id="iTiles"></div>
+  <div class="glow"></div>
+  <div class="ring"></div>
+  <img class="ilogo" src="assets/logo.png" alt="">
+  <div class="stage">
+    <div class="ttl"><span class="label smashed">The Smashed</span><div class="fz"><span style="--i:0;--r:-10deg;--y:10%">F</span><span style="--i:1;--r:-5deg;--y:3%">A</span><span style="--i:2;--r:0deg;--y:0%">Y</span><span style="--i:3;--r:5deg;--y:3%">E</span><span style="--i:4;--r:10deg;--y:10%">Z</span></div></div>
+    <img class="burger" src="assets/food/smash.webp" alt="">
+    <div class="paper"></div>
+    <p class="tag" lang="ar">جَوَّعْتَك... ما هيك؟</p>
+  </div>
+  <span class="skip">Tap to skip</span>
+  <div class="bar"></div>
+</div>
 
 <header class="bar" id="bar">
   <a href="#top" aria-label="Fayez Burger, back to top"><img class="logo" src="assets/logo.png" alt="Fayez Burger logo" width="52" height="52"></a>
