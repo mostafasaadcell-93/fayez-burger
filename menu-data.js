@@ -11,7 +11,7 @@
    ============================================================ */
 window.FAYEZ = {
   phone: '70 868 605',
-  whatsapp: '',                 // e.g. '96170868605' → orders open WhatsApp with the order typed out. Empty = demo mode.
+  whatsapp: '96170868605',      // Fayez's delivery number (70 868 605). Orders open WhatsApp with the order typed out. Empty = demo mode.
   instagram: 'https://www.instagram.com/fayezburger/',
   tiktok: 'https://vm.tiktok.com/ZSdR1P28Y/',
   maps: 'https://www.google.com/maps/search/?api=1&query=Fayez+Burger',

@@ -24,8 +24,8 @@ No build step. `python -m http.server 8080` in this folder, then open http://loc
 5. **Cart + checkout:** delivery or pick-up, Lebanese phone check, address + optional GPS pin, a "we're closed" note outside 12 PM – 12 AM and on Wednesdays, then the order goes to WhatsApp typed out.
 6. Open/closed badge on Beirut time, hours table, call + directions buttons, Instagram + TikTok.
 
-## Demo mode
-`whatsapp: ''` in `menu-data.js` = nothing is sent; the site shows the message the restaurant would get. To go live: `whatsapp: '96170868605'` (only with their OK). Also remove `noindex` from `index.html` and the "Concept demo" labels.
+## WhatsApp orders
+Orders go to `whatsapp: '96170868605'` in `menu-data.js` (Fayez delivery, 70 868 605). Set it to `''` for demo mode (nothing is sent). Also remove `noindex` from `index.html` and the "Concept demo" labels.
 
 ## Before launch, ask them
 - **Photos** for items without one (fries, mozzarella sticks, the 2 pastas, crispy/escalope/grilled plates, most sandwiches). Category headers use their Instagram shots meanwhile.
